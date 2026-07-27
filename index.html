@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mauski Cloud</title>
+<link rel="manifest" id="manif">
+<meta name="theme-color" content="#6a11cb">
+<style>
+body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#6a11cb,#2575fc);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;width:90%;max-width:360px;padding:30px;border-radius:20px;box-shadow:0 15px 40px rgba(0,0,0,.2);text-align:center}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:14px;background:#6a11cb;color:#fff;border:0;border-radius:10px;font-weight:800;margin-top:10px}
+#instalar{position:fixed;bottom:20px;left:20px;right:20px;background:#000;color:#fff;padding:15px;border-radius:12px;text-align:center;font-weight:900;display:none}
+#instalar.show{display:block}
+</style>
+</head>
+<body>
+<div id="instalar">📲 INSTALAR MAUSKI CLOUD</div>
+<div class="card">
+  <h2>MAUSKI CLOUD</h2>
+  <p>Tu nube personal</p>
+  <input id="user" placeholder="Tu usuario">
+  <input id="pass" type="password" placeholder="Contraseña">
+  <button onclick="login()">Entrar</button>
+  <p id="msg" style="font-size:12px;margin-top:10px"></p>
+</div>
+<script>
+const NOMBRE="Mauski Cloud";
+const ICONO="https://cdn-icons-png.flaticon.com/512/4712/4712027.png"; // CAMBIA ESTO POR TU ICONO
+
+// HACERLA INSTALABLE
+const mani={name:NOMBRE,short_name:NOMBRE,display:"standalone",background_color:"#ffffff",theme_color:"#6a11cb",start_url:"./?pwa=1",icons:[{src:ICONO,sizes:"512x512",type:"image/png"}]};
+document.getElementById('manif').href=URL.createObjectURL(new Blob([JSON.stringify(mani)],{type:'application/json'}));
+if('serviceWorker' in navigator){
+  const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'})));
+}
+let def=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();def=e;document.getElementById('instalar').classList.add('show')});
+document.getElementById('instalar').onclick=()=>{if(def){def.prompt();def=null;document.getElementById('instalar').style.display='none'}};
+
+function login(){
+// AQUI CONECTAS TU FIREBASE / SUPABASE / TU BACKEND
+  let u=document.getElementById('user').value;
+  document.getElementById('msg').innerText="Bienvenido "+u+" - Aquí conectas tu base de datos may";
+  // fetch('https://tu-backend.com/login',{method:'POST',body:JSON.stringify({user:u,pass:document.getElementById('pass').value})})
+}
+</script>
+</body>
+</html>
